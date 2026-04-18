@@ -1,11 +1,11 @@
 # IPsec Site-to-Site VPN Implementation Guide
 
-**Purpose:** Step-by-step guide to establish an encrypted IPsec tunnel between the **OPTO Health cloud backend** (AWS VPC + Elastic Beanstalk) and a **hospital's on-premise network** for secure transmission of patient data.
+**Purpose:** Step-by-step guide to establish an encrypted IPsec tunnel between the **XYZ Health cloud backend** (AWS VPC + Elastic Beanstalk) and a **hospital's on-premise network** for secure transmission of patient data.
 
 **Companion file:** [`ipsec_implementation.json`](./ipsec_implementation.json) (machine-readable version of this guide)
 
-**Owner:** OPTO Health — Platform / Security
-**Audience:** OPTO DevOps engineer, Hospital network admin, Information Governance officer
+**Owner:** XYZ Health — Platform / Security
+**Audience:** XYZ DevOps engineer, Hospital network admin, Information Governance officer
 **Version:** 1.0.0 — Last updated: 2026-04-18
 
 ---
@@ -54,7 +54,7 @@ Send this list to the hospital's network team **before** any AWS work starts.
 | `hospital.onPremiseCIDRs` | Yes | `["10.50.10.0/24"]` | Subnets on the hospital side that must reach our VPC. Keep narrow. |
 | `hospital.routingMode` | Yes | `static` | Static is simplest. Use BGP only if hospital asks. |
 | `hospital.bgpAsn` | Only if BGP | `65000` | |
-| `hospital.allowedProtocolsAndPorts` | Yes | `tcp/443 hospital->opto` | Exact app-level flows to allow. |
+| `hospital.allowedProtocolsAndPorts` | Yes | `tcp/443 hospital->XYZ` | Exact app-level flows to allow. |
 | `hospital.natBehindPeer` | Yes | `false` | If true, NAT-T (UDP 4500) is used — AWS supports by default. |
 | `hospital.maintenanceWindow` | Yes | `Tue 22:00–23:00` | For changes and key rotations. |
 | `hospital.technicalContacts` | Yes | Network lead + IG contact | Name, email, phone. |
@@ -124,7 +124,7 @@ aws ec2 create-customer-gateway \
 
 ```bash
 aws ec2 create-vpn-gateway --type ipsec.1 \
-  --tag-specifications 'ResourceType=vpn-gateway,Tags=[{Key=Name,Value=opto-<env>-vgw}]'
+  --tag-specifications 'ResourceType=vpn-gateway,Tags=[{Key=Name,Value=XYZ-<env>-vgw}]'
 
 aws ec2 attach-vpn-gateway --vpn-gateway-id <vgw-id> --vpc-id <vpc-id>
 ```
@@ -198,7 +198,7 @@ aws ec2 authorize-security-group-ingress \
 
 ### Step 9 — Enable VPN logging to CloudWatch
 
-Edit the VPN connection → Tunnel log options → enable → CloudWatch log group (e.g. `/aws/vpn/opto-hospital`). Required for NHS / HIPAA audit.
+Edit the VPN connection → Tunnel log options → enable → CloudWatch log group (e.g. `/aws/vpn/XYZ-hospital`). Required for NHS / HIPAA audit.
 
 ### Step 10 — Create CloudWatch alarms
 
@@ -322,7 +322,7 @@ Fill in and email to the hospital's network team alongside the AWS-downloaded ve
 - [ ] This guide + `ipsec_implementation.json` committed to the repo.
 - [ ] Filled Hospital Handover Template exchanged with the hospital.
 - [ ] AWS vendor-specific VPN config file (Phase 2 Step 6).
-- [ ] Change ticket approved by OPTO Security + Hospital IG.
+- [ ] Change ticket approved by XYZ Security + Hospital IG.
 - [ ] CloudWatch dashboard + alarms live.
 - [ ] Signed DPA / Data Flow approval on file.
 
@@ -332,6 +332,6 @@ Fill in and email to the hospital's network team alongside the AWS-downloaded ve
 
 - Does the hospital require **BGP**, or is static routing acceptable?
 - Is the hospital firewall **behind NAT**?
-- Confirmed **no CIDR overlap** between hospital LAN and OPTO VPC?
+- Confirmed **no CIDR overlap** between hospital LAN and XYZ VPC?
 - Will Elastic Beanstalk run in **private subnets with a NAT gateway**? (Required for the VPN path to be used.)
 - Agreed PSK rotation cadence and key custodians on both sides?
